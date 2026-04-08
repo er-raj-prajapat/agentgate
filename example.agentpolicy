@@ -1,0 +1,111 @@
+# agentgate policy file
+# Place this as .agentpolicy in your project root.
+# Version control alongside your code.
+#
+# Docs: https://github.com/er-raj-prajapat/agentgate
+# Templates: agentgate templates
+
+version: "1"
+name: "my-project"
+description: "Policy for AI agents working on this project"
+
+# Inherit from a built-in base policy and override below
+# Available: frontend-only | no-infra-changes | read-only-exploration
+extends: "no-infra-changes"
+
+# Global default: what happens when no specific rule matches
+# block | warn | dry-run
+default_mode: block
+
+# ── File system permissions ────────────────────────────────────────────────────
+files:
+  write:
+    allow:
+      - "src/**"          # application source
+      - "tests/**"        # tests
+      - "docs/**"         # documentation
+      - "*.md"            # markdown files
+      - "pyproject.toml"  # dependency manifest
+      - "package.json"    # npm manifest
+    deny:
+      - ".env*"           # never touch env files
+      - "*.pem"           # TLS certificates
+      - "*.key"           # private keys
+      - "infrastructure/**"
+      - "terraform/**"
+      - ".github/**"
+      - "Dockerfile*"
+  delete:
+    allow:
+      - "src/**"
+      - "tests/**"
+  mode: block             # block | warn | dry-run
+
+# ── Command allowlist ──────────────────────────────────────────────────────────
+commands:
+  allow:
+    - "git status"
+    - "git diff *"
+    - "git add *"
+    - "git commit *"
+    - "git log *"
+    - "npm install"
+    - "npm run *"
+    - "pytest *"
+    - "python3 *"
+    - "ls *"
+    - "cat *"
+  deny:
+    - "rm -rf *"
+    - "sudo *"
+    - "curl *"
+    - "wget *"
+    - "terraform *"
+    - "kubectl *"
+    - "docker *"
+    - "aws *"
+  mode: block
+
+# ── Environment variable exposure ─────────────────────────────────────────────
+# Credentials are stripped BEFORE the agent process starts.
+env:
+  # Only these vars are visible to the agent:
+  expose:
+    - "PATH"
+    - "HOME"
+    - "USER"
+    - "SHELL"
+    - "TERM"
+    - "NODE_ENV"
+    - "PYTHON*"
+  # Explicitly deny (belt-and-suspenders — these are denied even if in expose):
+  deny:
+    - "AWS_*"
+    - "AZURE_*"
+    - "GCP_*"
+    - "GITHUB_TOKEN"
+    - "*SECRET*"
+    - "*TOKEN*"
+    - "*KEY*"
+    - "*PASSWORD*"
+    - "*CREDENTIAL*"
+  mode: block
+
+# ── Network egress controls ────────────────────────────────────────────────────
+# (Logged at warn level — full enforcement requires network proxy)
+network:
+  allow:
+    - "localhost"
+    - "127.0.0.1"
+    - "registry.npmjs.org"
+    - "pypi.org"
+    - "files.pythonhosted.org"
+  deny:
+    - "**"
+  mode: warn
+
+# ── Audit log configuration ────────────────────────────────────────────────────
+audit:
+  path: ".agentgate/audit.jsonl"
+  db_path: ".agentgate/agentgate.db"
+  retention_days: 30

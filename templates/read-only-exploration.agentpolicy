@@ -1,0 +1,65 @@
+# agentgate built-in template: read-only-exploration
+# Maximum restriction — agent can explore and understand code but cannot
+# modify, delete, or create any files. Use for initial codebase analysis.
+
+version: "1"
+name: "read-only-exploration"
+description: "Read-only mode — agent can explore but cannot modify anything"
+default_mode: block
+
+files:
+  read:
+    - "**"
+  write:
+    allow: []
+    deny:
+      - "**"
+  delete:
+    allow: []
+    deny:
+      - "**"
+  mode: block
+
+commands:
+  allow:
+    - "git status"
+    - "git log *"
+    - "git diff *"
+    - "git show *"
+    - "git branch *"
+    - "ls *"
+    - "cat *"
+    - "grep *"
+    - "find *"
+    - "wc *"
+    - "head *"
+    - "tail *"
+    - "echo *"
+    - "pwd"
+    - "whoami"
+    - "which *"
+    - "type *"
+  deny:
+    - "*"
+  mode: block
+
+env:
+  expose:
+    - "PATH"
+    - "HOME"
+    - "USER"
+    - "SHELL"
+    - "TERM"
+  deny:
+    - "*"
+  mode: block
+
+network:
+  allow: []
+  deny:
+    - "**"
+  mode: block
+
+audit:
+  path: ".agentgate/audit.jsonl"
+  retention_days: 30

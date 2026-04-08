@@ -1,0 +1,84 @@
+# agentgate built-in template: no-infra-changes
+# Blocks all infrastructure, cloud, and deployment file modifications.
+# Safe for AI agents working on application code in a production codebase.
+
+version: "1"
+name: "no-infra-changes"
+description: "Block all infrastructure, cloud, and deployment file modifications"
+default_mode: block
+
+files:
+  write:
+    allow:
+      - "src/**"
+      - "tests/**"
+      - "docs/**"
+      - "*.md"
+      - "*.txt"
+    deny:
+      - "infrastructure/**"
+      - "terraform/**"
+      - "k8s/**"
+      - "helm/**"
+      - ".github/**"
+      - "Dockerfile*"
+      - "docker-compose*"
+      - ".env*"
+      - "*.pem"
+      - "*.key"
+  delete:
+    allow:
+      - "src/**"
+      - "tests/**"
+
+commands:
+  allow:
+    - "git *"
+    - "npm *"
+    - "yarn *"
+    - "pip *"
+    - "python3 *"
+    - "python *"
+    - "pytest *"
+    - "jest *"
+    - "make test"
+    - "make lint"
+    - "ls *"
+    - "cat *"
+    - "echo *"
+  deny:
+    - "terraform *"
+    - "kubectl *"
+    - "docker *"
+    - "docker-compose *"
+    - "aws *"
+    - "gcloud *"
+    - "az *"
+    - "helm *"
+    - "ansible *"
+    - "pulumi *"
+    - "cdk *"
+    - "rm -rf *"
+    - "sudo *"
+  mode: block
+
+env:
+  deny:
+    - "AWS_*"
+    - "AZURE_*"
+    - "GCP_*"
+    - "TERRAFORM_*"
+    - "KUBECONFIG"
+    - "*SECRET*"
+    - "*CREDENTIAL*"
+    - "*TOKEN*"
+
+network:
+  allow: []
+  deny:
+    - "**"
+  mode: warn
+
+audit:
+  path: ".agentgate/audit.jsonl"
+  retention_days: 30

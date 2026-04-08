@@ -1,0 +1,92 @@
+# agentgate built-in template: frontend-only
+# Safe policy for AI agents working exclusively on frontend code.
+# Extend with: extends: frontend-only
+
+version: "1"
+name: "frontend-only"
+description: "Safe policy for frontend-only AI agent work"
+default_mode: block
+
+files:
+  write:
+    allow:
+      - "src/**"
+      - "public/**"
+      - "assets/**"
+      - "*.md"
+      - "*.json"
+      - "*.css"
+      - "*.html"
+      - "*.ts"
+      - "*.tsx"
+      - "*.js"
+      - "*.jsx"
+      - "*.scss"
+      - "*.svg"
+    deny:
+      - ".env*"
+      - "*.pem"
+      - "*.key"
+      - "infrastructure/**"
+      - ".github/**"
+      - "Dockerfile*"
+  delete:
+    allow:
+      - "src/**"
+      - "public/**"
+      - "assets/**"
+
+commands:
+  allow:
+    - "npm *"
+    - "yarn *"
+    - "pnpm *"
+    - "npx *"
+    - "git status"
+    - "git diff *"
+    - "git add *"
+    - "git commit *"
+    - "git log *"
+    - "git show *"
+    - "ls *"
+    - "cat *"
+    - "echo *"
+  deny:
+    - "rm -rf *"
+    - "sudo *"
+    - "curl *"
+    - "wget *"
+    - "ssh *"
+    - "scp *"
+  mode: block
+
+env:
+  expose:
+    - "PATH"
+    - "HOME"
+    - "USER"
+    - "NODE_ENV"
+    - "npm_*"
+    - "SHELL"
+    - "TERM"
+  deny:
+    - "AWS_*"
+    - "AZURE_*"
+    - "GCP_*"
+    - "*SECRET*"
+    - "*TOKEN*"
+    - "*KEY*"
+    - "*PASSWORD*"
+
+network:
+  allow:
+    - "registry.npmjs.org"
+    - "yarnpkg.com"
+    - "cdn.jsdelivr.net"
+  deny:
+    - "**"
+  mode: warn
+
+audit:
+  path: ".agentgate/audit.jsonl"
+  retention_days: 30
